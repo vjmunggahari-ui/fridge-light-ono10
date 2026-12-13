@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const line =
@@ -13,4 +13,18 @@ if (line.includes("\n") || line.includes("\r")) {
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), line + "\n", "utf8");
+const outputPath = join(outputDir, "entry.txt");
+writeFileSync(outputPath, line + "\n", "utf8");
+
+const readBack = readFileSync(outputPath, "utf8");
+if (readBack !== line + "\n") {
+  throw new Error("entry.txt read-back does not equal line plus trailing newline");
+}
+const readBackLine = readBack.slice(0, -1);
+if (readBackLine.length < 1 || readBackLine.length > 160) {
+  throw new Error(`entry.txt length ${readBackLine.length} outside 1-160`);
+}
+if (readBackLine.includes("\n") || readBackLine.includes("\r")) {
+  throw new Error("entry.txt must be a single line");
+}
+console.log(`entry.txt: ${Buffer.byteLength(readBack, "utf8")} bytes`);
